@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caça ao amigo secreto</title>
+<meta name="claude:search" content="Caça ao tesouro de amigo secreto em português. A pessoa fotografa um bilhete em leetspeak com o celular e toca nos símbolos para decodificar. Visual de envelope secreto em vinho e rosa.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#808080;--card:#fff;--ink:#111;--red:#1f1f1f}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#404040;--card:#595959;--ink:#f2f2f2;--red:#d9d9d9}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#404040;--card:#595959;--ink:#f2f2f2;--red:#d9d9d9}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:24px 18px 48px}
+h1{font-size:clamp(2.6rem,13vw,4rem);line-height:.98;font-weight:800;margin:10vh 0 24px}
+button,.btn{font:800 1.05rem "Bricolage Grotesque",system-ui,sans-serif;border:2px solid var(--red);border-radius:10px;background:var(--card);color:var(--ink);padding:10px;cursor:pointer}
+.main{display:block;width:100%;background:var(--red);color:var(--card);text-align:center;padding:15px;margin:14px 0}
+:focus-visible,.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.file{position:absolute;opacity:0;width:1px;height:1px}
+[hidden]{display:none!important}
+#foto{display:block;max-width:100%;max-height:34vh;margin:auto;border-radius:10px}
+#top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:2}
+#saida{background:var(--card);border-radius:10px;padding:12px;min-height:3.6em;font-size:1.5rem;font-weight:800;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1}
+#teclas{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:12px}
+#teclas button{min-height:48px;padding:4px;font-family:system-ui,sans-serif}
+#duvida{margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<section id="capa">
+<h1>Achou que ia ser fácil, né?</h1>
+<p style="font-size:1.4rem">Olha embaixo da cadeira.</p>
+<button class="main" id="abrir">Que os jogos comecem!</button>
+</section>
+
+<section id="deco" hidden>
+<p>Fotografe o bilhete bem de perto, com boa luz.</p>
+<label class="btn main">Abrir a câmera<input class="file" id="cam" type="file" accept="image/*" capture="environment"></label>
+<div id="top">
+<img id="foto" alt="Foto do seu bilhete" hidden>
+<div id="saida" aria-live="polite"></div>
+<p id="aviso" role="status"></p>
+<div id="manual" hidden>
+<div class="row" id="duvida" hidden></div>
+<div class="row"><button id="espaco">Espaço</button><button id="apagar">Apagar</button><button id="limpar">Limpar</button></div>
+</div>
+<div id="teclas"></div>
+</div>
+<button class="main" id="voltar">Voltar para a pista</button>
+</section>
+</main>
+<script>
+const tabela={A:["4","@","/\\"],B:["8","13"],C:["([","¢"],D:["17","|)","|>"],E:["&","3","€"],F:["ph","|=","ƒ"],G:["6","gee","C-"],H:["#","/-/","|+|"],I:["1","!","eye"],J:["]","_]",",_]"],K:["|<","|c","1<"],L:["1","2","£"],M:["11","nn","/\\/\\"],N:["^","И","IV"],O:["0","()","oh"],P:["|*","9","|>*"],Q:["9","&","¶"],R:["12","|?"],S:["5","$","es"],T:["7","+","†"],U:["v","(_)","|_|"],V:["\\/","|/","\\|"],W:["vv","2u","\\/\\/"],X:["Ecks","><",")("],Y:["¥","`/","j"],Z:["2","7_","%"]};
+const mapa=new Map();
+for(const[l,s]of Object.entries(tabela))for(const x of s)mapa.set(x,[...(mapa.get(x)||[]),l]);
+const $=id=>document.getElementById(id);
+let texto="";
+const mostra=()=>{$("saida").textContent=texto||"Sua mensagem aparece aqui";};
+const soma=c=>{texto+=c;$("duvida").hidden=true;mostra();};
+for(const[s,letras]of mapa){
+ const b=document.createElement("button");b.textContent=s;
+ b.onclick=()=>{
+  if(letras.length===1)return soma(letras[0]);
+  const d=$("duvida");d.hidden=false;
+  d.replaceChildren(...letras.map(l=>{const o=document.createElement("button");o.textContent=s+" é "+l+"?";o.onclick=()=>soma(l);return o;}));
+ };
+ $("teclas").append(b);
+}
+const tela=v=>{$("capa").hidden=v;$("deco").hidden=!v;scrollTo(0,0);};
+$("abrir").onclick=()=>tela(true);
+$("voltar").onclick=()=>tela(false);
+$("espaco").onclick=()=>soma(" ");
+$("apagar").onclick=()=>{texto=texto.slice(0,-1);mostra();};
+$("limpar").onclick=()=>{texto="";$("duvida").hidden=true;mostra();};
+$("cam").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("foto").src=r.result;$("foto").hidden=false;};r.readAsDataURL(f);traduz(f);e.target.value="";};
+mostra();
+
+let sample=null,pedido=0;
+const manual=msg=>{$("manual").hidden=false;$("aviso").textContent=msg+" Toque nos símbolos abaixo para traduzir.";};
+const pronto=(async()=>{try{const s=await window.claude?.use("sample");if(s&&(await s.limits()).images)sample=s;}catch(e){}})();
+async function reduz(f){
+ const img=await createImageBitmap(f);
+ const k=Math.min(1,1600/Math.max(img.width,img.height));
+ const c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;
+ c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),"image/jpeg",.9));
+}
+async function traduz(f){
+ const n=++pedido;
+ texto="";mostra();$("aviso").textContent="Decifrando o bilhete...";
+ await Promise.race([pronto,new Promise(ok=>setTimeout(ok,10000))]);
+ if(n!==pedido)return;
+ if(!sample)return manual("A leitura automática não está disponível aqui.");
+ try{
+  const r=await sample("A foto mostra um bilhete em leetspeak, de uma caça ao tesouro em português. Traduza para português normal usando esta tabela (letra: símbolos): "+JSON.stringify(tabela)+". Resolva símbolos ambíguos pelo contexto. Responda somente com a tradução. Se não houver texto legível, responda ILEGIVEL.",{images:[await reduz(f)]});
+  if(n!==pedido)return;
+  const t=r.text.trim();
+  if(t==="ILEGIVEL"){$("aviso").textContent="Não deu para ler. Tire outra foto, mais de perto.";return;}
+  texto=t;mostra();$("aviso").textContent="";
+ }catch(e){if(n===pedido)manual("Não consegui ler a foto.");}
+}
+</script>
+</body>
+</html>
